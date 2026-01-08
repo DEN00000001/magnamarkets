@@ -1,0 +1,285 @@
+/**
+ * MagnaMarkets - Features Section
+ * ================================
+ * Why traders choose us - Feature cards with glassmorphism.
+ */
+
+/* ==========================================
+   FEATURES SECTION
+   ========================================== */
+
+.features-section {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-24) 0;
+  background: transparent;
+}
+
+.features-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+/* ==========================================
+   FEATURES HEADER
+   ========================================== */
+
+.features-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto var(--space-16);
+}
+
+.features-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  background: rgba(0, 102, 255, 0.1);
+  border: 1px solid rgba(0, 102, 255, 0.2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-primary);
+  margin-bottom: var(--space-6);
+}
+
+.features-title {
+  font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: var(--space-4);
+  color: var(--color-text-primary);
+}
+
+.features-subtitle {
+  font-size: var(--text-lg);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+/* ==========================================
+   FEATURES GRID
+   ========================================== */
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-6);
+}
+
+/* ==========================================
+   FEATURE CARD (Glassmorphism)
+   ========================================== */
+
+.feature-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: all 0.4s var(--ease-spring);
+}
+
+/* Gradient overlay on hover */
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.1) 0%, 
+    transparent 50%, 
+    transparent 100%);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  pointer-events: none;
+}
+
+.feature-card:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: translateY(-8px);
+  box-shadow: 
+    0 32px 64px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+.feature-card:hover::before {
+  opacity: 1;
+}
+
+/* ==========================================
+   FEATURE ICON
+   ========================================== */
+
+.feature-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 102, 255, 0.1);
+  border: 1px solid rgba(0, 102, 255, 0.2);
+  border-radius: var(--radius-xl);
+  margin-bottom: var(--space-6);
+  transition: all var(--transition-base);
+}
+
+.feature-card:hover .feature-icon {
+  background: rgba(0, 102, 255, 0.15);
+  border-color: rgba(0, 102, 255, 0.3);
+  transform: scale(1.05);
+}
+
+.icon-emoji {
+  font-size: var(--text-3xl);
+}
+
+/* SVG Icons */
+.feature-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke: var(--color-primary);
+}
+
+/* ==========================================
+   FEATURE CONTENT
+   ========================================== */
+
+.feature-title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--space-3);
+  color: var(--color-text-primary);
+}
+
+.feature-description {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+/* ==========================================
+   FEATURE VARIANTS
+   ========================================== */
+
+/* Highlighted feature */
+.feature-card--highlight {
+  background: rgba(0, 102, 255, 0.05);
+  border-color: rgba(0, 102, 255, 0.15);
+}
+
+.feature-card--highlight:hover {
+  border-color: rgba(0, 102, 255, 0.3);
+  box-shadow: 
+    0 32px 64px rgba(0, 102, 255, 0.2),
+    0 0 0 1px rgba(0, 102, 255, 0.1) inset;
+}
+
+/* Feature with image */
+.feature-card--with-image {
+  padding: 0;
+  overflow: hidden;
+}
+
+.feature-card--with-image .feature-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.feature-card--with-image .feature-content {
+  padding: var(--space-6);
+}
+
+/* ==========================================
+   RESPONSIVE - Large Screens
+   ========================================== */
+
+@media (min-width: 1280px) {
+  .features-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE - Tablet
+   ========================================== */
+
+@media (max-width: 1024px) {
+  .features-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
+  }
+  
+  .feature-card {
+    padding: var(--space-6);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE - Small Tablet
+   ========================================== */
+
+@media (max-width: 768px) {
+  .features-section {
+    padding: var(--space-16) 0;
+  }
+  
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+  }
+  
+  .feature-icon {
+    width: 56px;
+    height: 56px;
+  }
+  
+  .feature-title {
+    font-size: var(--text-lg);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE - Mobile
+   ========================================== */
+
+@media (max-width: 480px) {
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .feature-card {
+    padding: var(--space-6);
+  }
+}
+
+/* ==========================================
+   ANIMATION ON SCROLL
+   ========================================== */
+
+.feature-card[data-animate] {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+
+.feature-card[data-animate].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger animation for grid */
+.feature-card:nth-child(1) { transition-delay: 0ms; }
+.feature-card:nth-child(2) { transition-delay: 50ms; }
+.feature-card:nth-child(3) { transition-delay: 100ms; }
+.feature-card:nth-child(4) { transition-delay: 150ms; }
+.feature-card:nth-child(5) { transition-delay: 200ms; }
+.feature-card:nth-child(6) { transition-delay: 250ms; }
+.feature-card:nth-child(7) { transition-delay: 300ms; }
+.feature-card:nth-child(8) { transition-delay: 350ms; }

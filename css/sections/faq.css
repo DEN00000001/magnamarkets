@@ -1,0 +1,283 @@
+/**
+ * MagnaMarkets - FAQ Section
+ * ==========================
+ * Accordion-style frequently asked questions.
+ */
+
+/* ==========================================
+   FAQ SECTION
+   ========================================== */
+
+.faq-section {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-24) 0;
+  background: transparent;
+}
+
+.faq-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+/* ==========================================
+   FAQ HEADER
+   ========================================== */
+
+.faq-header {
+  text-align: center;
+  margin-bottom: var(--space-12);
+}
+
+.faq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  background: rgba(0, 102, 255, 0.1);
+  border: 1px solid rgba(0, 102, 255, 0.2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-primary);
+  margin-bottom: var(--space-6);
+}
+
+.faq-title {
+  font-size: clamp(var(--text-3xl), 5vw, var(--text-4xl));
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-tight);
+  margin-bottom: var(--space-4);
+}
+
+.faq-subtitle {
+  font-size: var(--text-lg);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+/* ==========================================
+   FAQ LIST
+   ========================================== */
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ==========================================
+   FAQ ITEM (Accordion)
+   ========================================== */
+
+.faq-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: all var(--transition-base);
+}
+
+.faq-item:hover {
+  border-color: var(--color-border-hover);
+}
+
+.faq-item.is-open {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+/* ==========================================
+   FAQ QUESTION (Button)
+   ========================================== */
+
+.faq-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.faq-question:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.faq-question:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* Question icon */
+.faq-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  transition: all var(--transition-base);
+}
+
+.faq-item.is-open .faq-icon {
+  background: var(--color-primary);
+  color: white;
+  transform: rotate(180deg);
+}
+
+.faq-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ==========================================
+   FAQ ANSWER
+   ========================================== */
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s var(--ease-out);
+}
+
+.faq-item.is-open .faq-answer {
+  max-height: 500px;
+}
+
+.faq-answer-content {
+  padding: 0 var(--space-6) var(--space-6);
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.faq-answer-content p {
+  margin-bottom: var(--space-4);
+}
+
+.faq-answer-content p:last-child {
+  margin-bottom: 0;
+}
+
+.faq-answer-content ul {
+  margin: var(--space-4) 0;
+  padding-left: var(--space-6);
+}
+
+.faq-answer-content li {
+  margin-bottom: var(--space-2);
+  position: relative;
+}
+
+.faq-answer-content li::before {
+  content: '•';
+  position: absolute;
+  left: calc(var(--space-4) * -1);
+  color: var(--color-primary);
+}
+
+.faq-answer-content a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 102, 255, 0.3);
+  transition: text-decoration-color var(--transition-fast);
+}
+
+.faq-answer-content a:hover {
+  text-decoration-color: var(--color-primary);
+}
+
+/* ==========================================
+   FAQ CATEGORIES (Optional)
+   ========================================== */
+
+.faq-categories {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-8);
+  flex-wrap: wrap;
+}
+
+.faq-category {
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.faq-category:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-text-primary);
+}
+
+.faq-category.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+
+/* ==========================================
+   FAQ CTA (Contact support)
+   ========================================== */
+
+.faq-cta {
+  text-align: center;
+  margin-top: var(--space-12);
+  padding: var(--space-8);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.faq-cta-text {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-4);
+}
+
+/* ==========================================
+   RESPONSIVE - Mobile
+   ========================================== */
+
+@media (max-width: 640px) {
+  .faq-section {
+    padding: var(--space-16) 0;
+  }
+  
+  .faq-question {
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--text-sm);
+  }
+  
+  .faq-answer-content {
+    padding: 0 var(--space-5) var(--space-5);
+    font-size: var(--text-sm);
+  }
+  
+  .faq-categories {
+    gap: var(--space-2);
+  }
+  
+  .faq-category {
+    font-size: var(--text-xs);
+    padding: var(--space-1) var(--space-3);
+  }
+}

@@ -1,0 +1,433 @@
+/**
+ * MagnaMarkets - Navigation Component
+ * ====================================
+ * Full-width premium navigation with sticky behavior.
+ */
+
+/* ==========================================
+   SITE HEADER (Container)
+   ========================================== */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: var(--z-fixed, 1030);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================
+   MAIN NAV
+   ========================================== */
+
+.main-nav {
+  width: 100%;
+  background: rgba(10, 14, 26, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Scrolled state - More opaque + shadow */
+.site-header.scrolled .main-nav {
+  background: rgba(10, 14, 26, 0.98);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 4px 30px rgba(0, 0, 0, 0.4),
+    0 1px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+/* ==========================================
+   NAV CONTAINER
+   ========================================== */
+
+.nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 40px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+/* ==========================================
+   NAV LOGO
+   ========================================== */
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.nav-logo:hover {
+  transform: scale(1.02);
+}
+
+.nav-logo-icon {
+  width: 36px;
+  height: 36px;
+  color: var(--color-primary, #0066FF);
+  transition: color 0.2s ease;
+}
+
+.nav-logo:hover .nav-logo-icon {
+  color: var(--color-success, #00D4AA);
+}
+
+.nav-logo-text {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #FFFFFF 0%, var(--color-primary, #0066FF) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ==========================================
+   NAV MENU (Desktop)
+   ========================================== */
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  position: relative;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-secondary, #A0A9B8);
+  text-decoration: none;
+  padding: 8px 0;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--color-text-primary, #FFFFFF);
+}
+
+/* Underline animation */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primary, #0066FF), var(--color-success, #00D4AA));
+  border-radius: 2px;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  width: 100%;
+}
+
+/* ==========================================
+   NAV ACTIONS (CTA Buttons)
+   ========================================== */
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-login {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary, #FFFFFF);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: var(--radius-lg, 8px);
+  transition: all 0.2s ease;
+}
+
+.nav-login:hover {
+  color: var(--color-primary, #0066FF);
+  background: rgba(0, 102, 255, 0.1);
+}
+
+.nav-cta-btn {
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ==========================================
+   MOBILE MENU TOGGLE
+   ========================================== */
+
+.mobile-menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg, 8px);
+  cursor: pointer;
+  padding: 0;
+  z-index: 1050;
+  transition: all 0.2s ease;
+}
+
+.mobile-menu-toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.hamburger {
+  position: relative;
+  width: 20px;
+  height: 2px;
+  background: var(--color-text-primary, #FFFFFF);
+  border-radius: 2px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hamburger::before,
+.hamburger::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 20px;
+  height: 2px;
+  background: var(--color-text-primary, #FFFFFF);
+  border-radius: 2px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hamburger::before {
+  top: -7px;
+}
+
+.hamburger::after {
+  bottom: -7px;
+}
+
+/* Hamburger → X animation */
+.mobile-menu-toggle[aria-expanded="true"] .hamburger {
+  background: transparent;
+}
+
+.mobile-menu-toggle[aria-expanded="true"] .hamburger::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.mobile-menu-toggle[aria-expanded="true"] .hamburger::after {
+  bottom: 0;
+  transform: rotate(-45deg);
+}
+
+/* ==========================================
+   MOBILE MENU OVERLAY
+   ========================================== */
+
+.mobile-menu {
+  position: fixed;
+  top: 80px;
+  left: 0;
+  width: 100%;
+  height: calc(100vh - 80px);
+  background: rgba(10, 14, 26, 0.98);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  transform: translateY(-100%);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  z-index: 1020;
+}
+
+.mobile-menu.active {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-menu-list {
+  padding: 40px;
+  list-style: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-link {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary, #FFFFFF);
+  text-decoration: none;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg, 8px);
+  transition: all 0.2s ease;
+}
+
+.mobile-link:hover {
+  color: var(--color-primary, #0066FF);
+  background: rgba(0, 102, 255, 0.1);
+}
+
+.btn-mobile {
+  width: 100%;
+  margin-top: 24px;
+  text-align: center;
+  padding: 18px 32px;
+  font-size: 16px;
+}
+
+/* ==========================================
+   RESPONSIVE - Tablet
+   ========================================== */
+
+@media (max-width: 1024px) {
+  .nav-container {
+    gap: 32px;
+  }
+  
+  .nav-menu {
+    gap: 28px;
+  }
+  
+  .nav-link {
+    font-size: 14px;
+  }
+  
+  .nav-actions {
+    gap: 16px;
+  }
+  
+  .nav-cta-btn {
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE - Mobile
+   ========================================== */
+
+@media (max-width: 768px) {
+  .nav-container {
+    height: 64px;
+    padding: 0 20px;
+  }
+  
+  .nav-logo-text {
+    font-size: 18px;
+  }
+  
+  .nav-logo-icon {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .nav-menu,
+  .nav-actions {
+    display: none;
+  }
+  
+  .mobile-menu-toggle {
+    display: flex;
+  }
+  
+  .mobile-menu {
+    top: 64px;
+    height: calc(100vh - 64px);
+  }
+  
+  .mobile-menu-list {
+    padding: 24px 20px;
+  }
+  
+  .mobile-link {
+    font-size: 18px;
+    padding: 14px 16px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+.nav-link:focus-visible,
+.nav-login:focus-visible,
+.nav-logo:focus-visible,
+.mobile-menu-toggle:focus-visible,
+.mobile-link:focus-visible {
+  outline: 2px solid var(--color-primary, #0066FF);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Skip link styling */
+.skip-to-main {
+  position: absolute;
+  top: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  background: var(--color-primary, #0066FF);
+  color: white;
+  font-weight: 600;
+  border-radius: var(--radius-lg, 8px);
+  z-index: 9999;
+  transition: top 0.2s ease;
+}
+
+.skip-to-main:focus {
+  top: 16px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .main-nav,
+  .nav-link,
+  .nav-link::after,
+  .mobile-menu,
+  .hamburger,
+  .hamburger::before,
+  .hamburger::after {
+    transition: none;
+  }
+}
+
+/* ==========================================
+   LEGACY SUPPORT (for old nav classes)
+   ========================================== */
+
+/* Keep old .nav classes working if still used elsewhere */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+.nav.is-scrolled {
+  /* Legacy scrolled state */
+}

@@ -1,0 +1,260 @@
+/**
+ * MagnaMarkets - Main CSS Entry Point
+ * ====================================
+ * This file imports all CSS modules in the correct order.
+ * 
+ * Import order:
+ * 1. Variables (Design Tokens)
+ * 2. Reset (CSS Reset)
+ * 3. Base (Typography, Utilities)
+ * 4. Components (Reusable UI components)
+ * 5. Sections (Page-specific sections)
+ */
+
+/* ==========================================
+   1. DESIGN TOKENS
+   ========================================== */
+@import url('./variables.css');
+
+/* ==========================================
+   2. CSS RESET
+   ========================================== */
+@import url('./reset.css');
+
+/* ==========================================
+   3. BASE STYLES
+   ========================================== */
+@import url('./base.css');
+
+/* ==========================================
+   4. COMPONENTS
+   ========================================== */
+@import url('./components/buttons.css');
+@import url('./components/cards.css');
+@import url('./components/navigation.css');
+@import url('./components/ticker.css');
+@import url('./components/forms.css');
+
+/* ==========================================
+   5. SECTIONS
+   ========================================== */
+@import url('./sections/hero.css');
+@import url('./sections/features.css');
+@import url('./sections/pricing.css');
+@import url('./sections/testimonials.css');
+@import url('./sections/faq.css');
+@import url('./sections/footer.css');
+
+/* ==========================================
+   ASCII BACKGROUND
+   ========================================== */
+#ascii-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.22;
+}
+
+/* ==========================================
+   PROMO BANNER
+   ========================================== */
+.promo-section {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-8) 0 var(--space-16);
+  background: linear-gradient(180deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+}
+
+.promo-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+.promo-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+  align-items: center;
+  padding: var(--space-12);
+  background: linear-gradient(135deg, 
+    rgba(255, 107, 53, 0.12) 0%, 
+    rgba(255, 107, 53, 0.04) 100%);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+}
+
+.promo-content {
+  position: relative;
+  z-index: 2;
+}
+
+.promo-title {
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-4xl));
+  font-weight: var(--font-bold);
+  margin-bottom: var(--space-4);
+}
+
+.promo-text {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  margin-bottom: var(--space-6);
+}
+
+.promo-visual {
+  position: relative;
+  height: 280px;
+}
+
+@media (max-width: 768px) {
+  .promo-card {
+    grid-template-columns: 1fr;
+    padding: var(--space-8);
+  }
+  
+  .promo-visual {
+    display: none;
+  }
+}
+
+/* ==========================================
+   STATS BAR
+   ========================================== */
+.stats-bar {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-16) 0;
+}
+
+.stats-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-8);
+}
+
+.stat-item {
+  text-align: center;
+  transition: transform var(--transition-base);
+}
+
+.stat-item:hover {
+  transform: translateY(-4px);
+}
+
+.stat-icon {
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-3);
+  opacity: 0.8;
+}
+
+.stat-value {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.stat-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 640px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================
+   CTA SECTION (Final)
+   ========================================== */
+.cta-section {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-24) 0;
+  text-align: center;
+}
+
+.cta-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+.cta-title {
+  font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
+  font-weight: var(--font-bold);
+  margin-bottom: var(--space-4);
+}
+
+.cta-subtitle {
+  font-size: var(--text-lg);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-8);
+}
+
+.cta-buttons {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .cta-section {
+    padding: var(--space-16) 0;
+  }
+  
+  .cta-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .cta-buttons .btn {
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
+/* ==========================================
+   PRINT STYLES
+   ========================================== */
+@media print {
+  #ascii-canvas,
+  .nav,
+  .ticker,
+  .hero-visual,
+  .cta-section,
+  .site-footer {
+    display: none !important;
+  }
+  
+  body {
+    background: white;
+    color: black;
+  }
+  
+  .hero-section {
+    min-height: auto;
+    padding: 2rem 0;
+  }
+}

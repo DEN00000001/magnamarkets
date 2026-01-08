@@ -1,0 +1,429 @@
+/**
+ * MagnaMarkets - Crypto Ticker Component
+ * ======================================
+ * Modern horizontal ticker with speed controls and hover interactions.
+ * 60fps smooth animation with WebSocket Binance integration.
+ */
+
+/* ==========================================
+   CRYPTO TICKER - WRAPPER (Fixed Top)
+   ========================================== */
+
+.crypto-ticker-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1100;
+  background: linear-gradient(90deg, 
+    rgba(10, 37, 64, 0.98) 0%, 
+    rgba(26, 58, 90, 0.98) 50%,
+    rgba(10, 37, 64, 0.98) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.ticker-container {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: center;
+}
+
+/* ==========================================
+   TICKER TRACK
+   ========================================== */
+
+.ticker-track {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  /* Fade edges for smooth appearance */
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}
+
+.ticker-items {
+  display: flex;
+  gap: 32px;
+  padding: 0 24px;
+  animation: tickerScrollNew var(--ticker-speed, 50s) linear infinite;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Animation de défilement fluide */
+@keyframes tickerScrollNew {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* États de vitesse */
+.ticker-items.slowed {
+  animation-duration: calc(var(--ticker-speed, 50s) * 2.5);
+}
+
+.ticker-items.accelerated {
+  animation-duration: calc(var(--ticker-speed, 50s) / 3);
+}
+
+/* ==========================================
+   TICKER ITEM - CRYPTO CARD
+   ========================================== */
+
+.ticker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+/* Hover - Surbrillance */
+.ticker-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(0, 102, 255, 0.4);
+  box-shadow: 
+    0 0 24px rgba(0, 102, 255, 0.25),
+    0 0 48px rgba(0, 102, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px) scale(1.04);
+}
+
+/* Effet de shine au hover */
+.ticker-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.15) 50%,
+    transparent 100%
+  );
+  transition: left 0.5s ease;
+  pointer-events: none;
+}
+
+.ticker-item:hover::before {
+  left: 100%;
+}
+
+/* Icône crypto */
+.ticker-item-icon {
+  font-size: 22px;
+  line-height: 1;
+  filter: grayscale(15%);
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+.ticker-item:hover .ticker-item-icon {
+  filter: grayscale(0%) brightness(1.15);
+  transform: scale(1.1);
+}
+
+/* Symbole crypto */
+.ticker-item-symbol {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  letter-spacing: 0.3px;
+}
+
+/* Prix */
+.ticker-item-price {
+  font-size: 14px;
+  font-weight: 500;
+  color: #E0E6ED;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+
+/* Variation 24h */
+.ticker-item-change {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  transition: all 0.35s ease;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ticker-item-change.positive {
+  color: #00D4AA;
+  background: rgba(0, 212, 170, 0.12);
+}
+
+.ticker-item-change.negative {
+  color: #FF5252;
+  background: rgba(255, 82, 82, 0.12);
+}
+
+.ticker-item:hover .ticker-item-change.positive {
+  background: rgba(0, 212, 170, 0.25);
+  box-shadow: 0 0 12px rgba(0, 212, 170, 0.35);
+}
+
+.ticker-item:hover .ticker-item-change.negative {
+  background: rgba(255, 82, 82, 0.25);
+  box-shadow: 0 0 12px rgba(255, 82, 82, 0.35);
+}
+
+.ticker-item-arrow {
+  font-size: 10px;
+}
+
+/* ==========================================
+   FLÈCHES DE CONTRÔLE
+   ========================================== */
+
+.ticker-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 14, 26, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  z-index: 15;
+  opacity: 0.4;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ticker-arrow svg {
+  transition: transform 0.3s ease;
+}
+
+.ticker-arrow-left {
+  left: 12px;
+}
+
+.ticker-arrow-right {
+  right: 12px;
+}
+
+/* Hover flèches */
+.ticker-arrow:hover {
+  opacity: 1;
+  color: #FFFFFF;
+  background: rgba(0, 102, 255, 0.25);
+  border-color: rgba(0, 102, 255, 0.5);
+  box-shadow: 
+    0 0 20px rgba(0, 102, 255, 0.35),
+    0 0 40px rgba(0, 102, 255, 0.15);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.ticker-arrow-left:hover svg {
+  transform: translateX(-2px);
+}
+
+.ticker-arrow-right:hover svg {
+  transform: translateX(2px);
+}
+
+/* Animation au clic */
+.ticker-arrow:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+/* État actif (pendant accélération) */
+.ticker-arrow.active {
+  opacity: 1;
+  background: rgba(0, 102, 255, 0.35);
+  border-color: rgba(0, 102, 255, 0.7);
+  color: #FFFFFF;
+  animation: arrowPulseNew 0.8s ease-in-out infinite;
+}
+
+@keyframes arrowPulseNew {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 102, 255, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(0, 102, 255, 0.6);
+  }
+}
+
+/* ==========================================
+   LOADING STATE
+   ========================================== */
+
+.ticker-item.loading .ticker-item-price,
+.ticker-item.loading .ticker-item-change {
+  background: rgba(255, 255, 255, 0.08);
+  color: transparent;
+  border-radius: 4px;
+  animation: tickerPulse 1.2s infinite;
+}
+
+@keyframes tickerPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 768px) {
+  .crypto-ticker-wrapper {
+    /* Slightly smaller on mobile */
+  }
+  
+  .ticker-container {
+    height: 46px;
+  }
+  
+  .ticker-items {
+    gap: 20px;
+    padding: 0 16px;
+  }
+  
+  .ticker-item {
+    padding: 6px 12px;
+    gap: 8px;
+    border-radius: 8px;
+  }
+  
+  .ticker-item-icon {
+    font-size: 18px;
+  }
+  
+  .ticker-item-symbol {
+    font-size: 11px;
+  }
+  
+  .ticker-item-price {
+    font-size: 12px;
+  }
+  
+  .ticker-item-change {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+  
+  .ticker-arrow {
+    width: 32px;
+    height: 32px;
+    opacity: 0.25;
+  }
+  
+  .ticker-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .ticker-arrow-left {
+    left: 6px;
+  }
+  
+  .ticker-arrow-right {
+    right: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ticker-item-change {
+    display: none;
+  }
+  
+  .ticker-items {
+    gap: 16px;
+  }
+}
+
+/* ==========================================
+   PERFORMANCE OPTIMIZATIONS
+   ========================================== */
+
+/* Hardware acceleration */
+.ticker-items,
+.ticker-item,
+.ticker-arrow {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Contain for isolation */
+.ticker-items {
+  contain: layout style;
+}
+
+/* Reduce motion pour accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-items {
+    animation-duration: 120s !important;
+  }
+  
+  .ticker-items.slowed,
+  .ticker-items.accelerated {
+    animation-duration: 120s !important;
+  }
+  
+  .ticker-item,
+  .ticker-arrow {
+    transition-duration: 0.01ms !important;
+  }
+  
+  .ticker-item::before {
+    display: none;
+  }
+}
+
+/* ==========================================
+   HERO SECTION TICKER (Legacy Support)
+   ========================================== */
+
+.hero-ticker {
+  margin-top: var(--space-12, 48px);
+  padding-top: var(--space-8, 32px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hero-ticker .ticker__container {
+  margin-inline: calc(var(--space-6, 24px) * -1);
+}
