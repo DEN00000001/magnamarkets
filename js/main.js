@@ -18,16 +18,16 @@
 
 const cryptoConfig = {
     cryptos: [
-        { symbol: 'BTCUSDT', name: 'Bitcoin', short: 'BTC', icon: '🟠', color: '#F7931A' },
-        { symbol: 'ETHUSDT', name: 'Ethereum', short: 'ETH', icon: '🔷', color: '#627EEA' },
-        { symbol: 'SOLUSDT', name: 'Solana', short: 'SOL', icon: '🟣', color: '#00FFA3' },
-        { symbol: 'DOGEUSDT', name: 'Dogecoin', short: 'DOGE', icon: '🐕', color: '#C3A634' },
-        { symbol: 'PEPEUSDT', name: 'Pepe', short: 'PEPE', icon: '🐸', color: '#3D9400' },
-        { symbol: 'BNBUSDT', name: 'BNB', short: 'BNB', icon: '🔶', color: '#F3BA2F' },
-        { symbol: 'XRPUSDT', name: 'XRP', short: 'XRP', icon: '⚫', color: '#23292F' },
-        { symbol: 'ADAUSDT', name: 'Cardano', short: 'ADA', icon: '🔵', color: '#0033AD' },
-        { symbol: 'AVAXUSDT', name: 'Avalanche', short: 'AVAX', icon: '🔺', color: '#E84142' },
-        { symbol: 'LINKUSDT', name: 'Chainlink', short: 'LINK', icon: '🔗', color: '#2A5ADA' },
+        { symbol: 'BTCUSDT', name: 'Bitcoin', short: 'BTC', iconClass: 'btc', color: '#F7931A' },
+        { symbol: 'ETHUSDT', name: 'Ethereum', short: 'ETH', iconClass: 'eth', color: '#627EEA' },
+        { symbol: 'SOLUSDT', name: 'Solana', short: 'SOL', iconClass: 'sol', color: '#14F195' },
+        { symbol: 'DOGEUSDT', name: 'Dogecoin', short: 'DOGE', iconClass: 'doge', color: '#C3A634' },
+        { symbol: 'PEPEUSDT', name: 'Pepe', short: 'PEPE', iconClass: 'pepe', color: '#3D9400' },
+        { symbol: 'BNBUSDT', name: 'BNB', short: 'BNB', iconClass: 'bnb', color: '#F3BA2F' },
+        { symbol: 'XRPUSDT', name: 'XRP', short: 'XRP', iconClass: 'xrp', color: '#23292F' },
+        { symbol: 'ADAUSDT', name: 'Cardano', short: 'ADA', iconClass: 'ada', color: '#0033AD' },
+        { symbol: 'AVAXUSDT', name: 'Avalanche', short: 'AVAX', iconClass: 'avax', color: '#E84142' },
+        { symbol: 'LINKUSDT', name: 'Chainlink', short: 'LINK', iconClass: 'link', color: '#2A5ADA' },
     ]
 };
 
@@ -58,7 +58,12 @@ class CryptoTicker {
                 item.className = 'ticker__item';
                 item.dataset.symbol = crypto.symbol;
                 item.innerHTML = `
-                    <span class="ticker__icon">${crypto.icon}</span>
+                    <span class="ticker__icon ticker__icon--${crypto.iconClass}" style="background-color: ${crypto.color}20; border-color: ${crypto.color}40;">
+                        <img src="https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/${crypto.iconClass}.svg" 
+                             alt="${crypto.short}" 
+                             class="ticker__icon-img"
+                             onerror="this.parentElement.innerHTML='<span class=\\'ticker__icon-fallback\\'>${crypto.short}</span>'">
+                    </span>
                     <div class="ticker__info">
                         <span class="ticker__symbol">${crypto.name}</span>
                         <span class="ticker__price" data-price="${crypto.symbol}">--</span>
@@ -360,6 +365,131 @@ const scrollObserver = new IntersectionObserver(observerCallback, observerOption
 // Observe all elements with data-aos attribute
 document.querySelectorAll('[data-aos]').forEach(el => {
     scrollObserver.observe(el);
+});
+
+// ===========================================
+// PERFORMANCE MANAGER - WILL-CHANGE DYNAMIQUE
+// ===========================================
+
+class PerformanceManager {
+    constructor() {
+        this.activeAnimations = new Set();
+        this.fps = 60;
+        this.lastTime = performance.now();
+        this.frames = 0;
+        this.init();
+    }
+    
+    init() {
+        this.handleFeatureCards();
+        this.handleDashboard();
+        this.monitorFPS();
+    }
+    
+    // Feature Cards : Ajouter will-change AU HOVER uniquement
+    handleFeatureCards() {
+        const cards = document.querySelectorAll('.feature-card-enhanced');
+        
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.willChange = 'transform';
+                this.activeAnimations.add(card);
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                // Cleanup après transition (300ms)
+                setTimeout(() => {
+                    card.style.willChange = 'auto';
+                    this.activeAnimations.delete(card);
+                }, 300);
+            });
+        });
+    }
+    
+    // Dashboard parallax optimization
+    handleDashboard() {
+        const dashboard = document.querySelector('.dashboard-frame');
+        const heroVisual = document.querySelector('.hero-visual');
+        
+        if (dashboard && heroVisual) {
+            heroVisual.addEventListener('mouseenter', () => {
+                dashboard.style.willChange = 'transform';
+            });
+            
+            heroVisual.addEventListener('mouseleave', () => {
+                setTimeout(() => {
+                    dashboard.style.willChange = 'auto';
+                }, 300);
+            });
+        }
+    }
+    
+    // Monitor FPS et réduire effets si < 30 FPS
+    monitorFPS() {
+        const checkFPS = () => {
+            this.frames++;
+            const currentTime = performance.now();
+            
+            if (currentTime >= this.lastTime + 1000) {
+                this.fps = Math.round((this.frames * 1000) / (currentTime - this.lastTime));
+                this.frames = 0;
+                this.lastTime = currentTime;
+                
+                // Si FPS < 30, activer mode performance
+                if (this.fps < 30) {
+                    this.enablePerformanceMode();
+                }
+            }
+            
+            requestAnimationFrame(checkFPS);
+        };
+        
+        requestAnimationFrame(checkFPS);
+    }
+    
+    enablePerformanceMode() {
+        if (!document.body.classList.contains('performance-mode')) {
+            console.warn('⚠️ Low FPS detected:', this.fps, '- Enabling performance mode');
+            document.body.classList.add('performance-mode');
+        }
+    }
+}
+
+// Initialize Performance Manager
+const performanceManager = new PerformanceManager();
+
+// ===========================================
+// SCROLL ANIMATIONS - OPTIMIZED
+// ===========================================
+
+const scrollAnimationObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const el = entry.target;
+            
+            // Add will-change just before animation
+            el.style.willChange = 'opacity, transform';
+            
+            // Trigger animation
+            requestAnimationFrame(() => {
+                el.classList.add('animated');
+            });
+            
+            // Cleanup after animation completes
+            setTimeout(() => {
+                el.style.willChange = 'auto';
+            }, 500);
+            
+            scrollAnimationObserver.unobserve(el);
+        }
+    });
+}, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+});
+
+document.querySelectorAll('[data-animate]').forEach(el => {
+    scrollAnimationObserver.observe(el);
 });
 
 // ===========================================
@@ -721,6 +851,98 @@ function debounce(func, wait = 100) {
 }
 
 // ===========================================
+// PRICING CALCULATOR - TOGGLE NUMBERS
+// ===========================================
+
+class PricingCalculator {
+    constructor() {
+        this.toggleCheckbox = document.getElementById('showNumbers');
+        this.pricingCards = document.querySelectorAll('.pricing-card[data-account-size]');
+        
+        if (!this.toggleCheckbox || this.pricingCards.length === 0) {
+            return;
+        }
+        
+        this.init();
+    }
+    
+    init() {
+        // État initial (checked = show numbers/USD)
+        if (this.toggleCheckbox.checked) {
+            this.showNumbers();
+        }
+        
+        // Écouter les changements
+        this.toggleCheckbox.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                this.showNumbers();
+            } else {
+                this.showPercentages();
+            }
+        });
+    }
+    
+    // Afficher les montants USD
+    showNumbers() {
+        this.pricingCards.forEach(card => {
+            const accountSize = parseInt(card.dataset.accountSize);
+            const percentageElements = card.querySelectorAll('.percentage-value');
+            
+            percentageElements.forEach(el => {
+                const percentage = parseFloat(el.dataset.percentage);
+                const calculatedValue = this.calculateAmount(accountSize, percentage);
+                
+                // Afficher le montant USD avec animation
+                el.classList.add('transitioning');
+                el.classList.add('is-usd');
+                
+                setTimeout(() => {
+                    el.textContent = this.formatCurrency(calculatedValue);
+                    el.classList.remove('transitioning');
+                }, 150);
+            });
+        });
+    }
+    
+    // Réafficher les pourcentages
+    showPercentages() {
+        this.pricingCards.forEach(card => {
+            const percentageElements = card.querySelectorAll('.percentage-value');
+            
+            percentageElements.forEach(el => {
+                const original = el.dataset.original;
+                if (original) {
+                    // Animation de retour
+                    el.classList.add('transitioning');
+                    el.classList.remove('is-usd');
+                    
+                    setTimeout(() => {
+                        el.textContent = original;
+                        el.classList.remove('transitioning');
+                    }, 150);
+                }
+            });
+        });
+    }
+    
+    // Calculer le montant
+    calculateAmount(accountSize, percentage) {
+        return (accountSize * percentage) / 100;
+    }
+    
+    // Formatter en USD avec alignement
+    formatCurrency(amount) {
+        return '$' + amount.toLocaleString('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        });
+    }
+}
+
+// Instance globale
+let pricingCalculator;
+
+// ===========================================
 // INITIALIZE ON DOM READY
 // ===========================================
 
@@ -738,11 +960,15 @@ document.addEventListener('DOMContentLoaded', () => {
     initCounterAnimation();
     initParallax();
     
+    // Initialize Pricing Calculator
+    pricingCalculator = new PricingCalculator();
+    
     // Add loaded class for animations
     document.body.classList.add('loaded');
     
     console.log('MagnaMarkets website initialized 🚀');
     console.log('Crypto Ticker connected to Binance 📊');
+    console.log('💵 Pricing calculator initialized');
     console.log('Modern Prop Trading — Since 2015');
 });
 

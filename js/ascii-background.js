@@ -1,20 +1,19 @@
 /**
- * ASCII Background Animation
- * Creates a dynamic animated ASCII pattern effect similar to Pandawa template
- * Enhanced version with more visible animation
+ * ASCII Background Animation - Optimized for Performance
+ * Lightweight animated ASCII pattern effect
  */
 class AsciiBackground {
   constructor() {
     this.canvas = null;
     this.ctx = null;
-    this.chars = ['.', '-', '=', '|', '/', '\\', '+', '*', '~', '^', ':', ';', '_', '·', '•'];
-    this.grid = [];
-    this.gridWidth = 0;
-    this.gridHeight = 0;
-    this.cellSize = 18;
-    this.time = 0;
+    this.chars = ['.', '·', '•', '+', '*'];
+    this.particles = [];
+    this.particleCount = 80; // Reduced particle count
     this.animationId = null;
     this.isVisible = true;
+    this.lastFrame = 0;
+    this.fps = 30; // Limit to 30fps for performance
+    this.frameInterval = 1000 / this.fps;
     
     this.init();
   }
@@ -31,6 +30,7 @@ class AsciiBackground {
       height: 100%;
       pointer-events: none;
       z-index: 0;
+      opacity: 0.15;
     `;
     document.body.prepend(this.canvas);
     
@@ -38,18 +38,23 @@ class AsciiBackground {
     
     // Initial setup
     this.resize();
-    this.generateGrid();
+    this.generateParticles();
     
-    // Event listeners
+    // Event listeners with debounce
+    let resizeTimeout;
     window.addEventListener('resize', () => {
-      this.resize();
-      this.generateGrid();
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        this.resize();
+        this.generateParticles();
+      }, 200);
     });
     
     // Visibility API - pause when tab is not visible
     document.addEventListener('visibilitychange', () => {
       this.isVisible = !document.hidden;
       if (this.isVisible && !this.animationId) {
+        this.lastFrame = performance.now();
         this.animate();
       }
     });
@@ -59,123 +64,65 @@ class AsciiBackground {
   }
   
   resize() {
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = window.innerWidth * dpr;
-    this.canvas.height = window.innerHeight * dpr;
-    this.ctx.scale(dpr, dpr);
-    
-    this.gridWidth = Math.ceil(window.innerWidth / this.cellSize) + 2;
-    this.gridHeight = Math.ceil(window.innerHeight / this.cellSize) + 2;
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
   }
   
-  generateGrid() {
-    this.grid = [];
+  generateParticles() {
+    this.particles = [];
     
-    for (let y = 0; y < this.gridHeight; y++) {
-      const row = [];
-      for (let x = 0; x < this.gridWidth; x++) {
-        // Create varied density - some areas more dense, some sparse
-        const density = this.noise(x * 0.08, y * 0.08);
-        const shouldShow = Math.random() < (density * 0.7 + 0.25);
-        
-        row.push({
-          char: this.chars[Math.floor(Math.random() * this.chars.length)],
-          baseOpacity: Math.random() * 0.6 + 0.4,
-          phase: Math.random() * Math.PI * 2,
-          speed: 1.0 + Math.random() * 2.5, // Faster pulsing
-          visible: shouldShow,
-          // Movement offset - more dynamic
-          moveSpeedX: 0.3 + Math.random() * 0.6,
-          moveSpeedY: 0.2 + Math.random() * 0.5,
-          // Character cycling
-          charCycleSpeed: 0.5 + Math.random() * 2,
-          lastCharChange: 0
-        });
-      }
-      this.grid.push(row);
+    for (let i = 0; i < this.particleCount; i++) {
+      this.particles.push({
+        x: Math.random() * this.canvas.width,
+        y: Math.random() * this.canvas.height,
+        char: this.chars[Math.floor(Math.random() * this.chars.length)],
+        opacity: 0.3 + Math.random() * 0.5,
+        speedX: (Math.random() - 0.5) * 0.3,
+        speedY: (Math.random() - 0.5) * 0.3
+      });
     }
   }
   
-  // Simple noise function for organic distribution
-  noise(x, y) {
-    const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-    return n - Math.floor(n);
-  }
-  
-  animate() {
+  animate(timestamp = 0) {
     if (!this.isVisible) {
       this.animationId = null;
       return;
     }
     
-    this.time += 0.02; // Slightly faster time progression
+    // Throttle to target FPS
+    const elapsed = timestamp - this.lastFrame;
+    if (elapsed < this.frameInterval) {
+      this.animationId = requestAnimationFrame((t) => this.animate(t));
+      return;
+    }
+    this.lastFrame = timestamp - (elapsed % this.frameInterval);
     
-    // Clear canvas completely
+    // Clear canvas
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     
-    // Set font
-    this.ctx.font = `13px 'Fragment Mono', 'Courier New', 'Consolas', monospace`;
+    // Set font once
+    this.ctx.font = '14px monospace';
     this.ctx.textAlign = 'center';
     this.ctx.textBaseline = 'middle';
     
-    // Calculate scroll offset for parallax
-    const scrollY = window.scrollY * 0.15;
-    
-    // Flowing wave parameters
-    const waveTime = this.time * 0.8;
-    
-    // Draw grid
-    for (let y = 0; y < this.gridHeight; y++) {
-      for (let x = 0; x < this.gridWidth; x++) {
-        const cell = this.grid[y][x];
-        
-        if (!cell.visible) continue;
-        
-        // Calculate position with flowing movement
-        const flowX = Math.sin(waveTime * cell.moveSpeedX + y * 0.1) * 5;
-        const flowY = Math.cos(waveTime * cell.moveSpeedY + x * 0.08) * 4;
-        
-        const posX = x * this.cellSize + flowX;
-        const posY = y * this.cellSize + flowY - (scrollY % this.cellSize);
-        
-        // Multiple wave effects for more dynamic feel
-        const wave1 = Math.sin(this.time * cell.speed + cell.phase) * 0.4 + 0.6;
-        const wave2 = Math.sin(this.time * 0.7 - (x + y) * 0.05) * 0.3 + 0.7;
-        
-        // Diagonal wave sweep effect
-        const diagonalWave = Math.sin(this.time * 1.2 - (x - y) * 0.08) * 0.3 + 0.7;
-        
-        // Calculate final opacity with all waves combined
-        const combinedWave = (wave1 + wave2 + diagonalWave) / 3;
-        const finalOpacity = Math.max(0.1, Math.min(1, cell.baseOpacity * combinedWave));
-        
-        // Color with subtle blue tint variation
-        const brightness = 130 + Math.sin(this.time * 1.5 + cell.phase) * 30;
-        const blueTint = 10 + Math.sin(this.time + x * 0.1) * 10;
-        this.ctx.fillStyle = `rgba(${brightness}, ${brightness + 5}, ${brightness + blueTint}, ${finalOpacity})`;
-        
-        // Occasionally change character for shimmer effect
-        if (Math.random() < 0.003) {
-          cell.char = this.chars[Math.floor(Math.random() * this.chars.length)];
-        }
-        
-        this.ctx.fillText(cell.char, posX, posY);
-      }
-    }
-    
-    // Random sparkle effect - some characters flash brighter momentarily
-    const sparkleCount = 5;
-    for (let i = 0; i < sparkleCount; i++) {
-      const sparkleX = Math.random() * window.innerWidth;
-      const sparkleY = Math.random() * window.innerHeight;
-      const sparkleChar = this.chars[Math.floor(Math.random() * this.chars.length)];
-      const sparkleOpacity = 0.6 + Math.random() * 0.4;
+    // Draw and update particles
+    for (const p of this.particles) {
+      // Update position
+      p.x += p.speedX;
+      p.y += p.speedY;
       
-      this.ctx.fillStyle = `rgba(200, 210, 230, ${sparkleOpacity})`;
-      this.ctx.fillText(sparkleChar, sparkleX, sparkleY);
+      // Wrap around screen
+      if (p.x < 0) p.x = this.canvas.width;
+      if (p.x > this.canvas.width) p.x = 0;
+      if (p.y < 0) p.y = this.canvas.height;
+      if (p.y > this.canvas.height) p.y = 0;
+      
+      // Draw particle
+      this.ctx.fillStyle = `rgba(160, 170, 190, ${p.opacity})`;
+      this.ctx.fillText(p.char, p.x, p.y);
     }
     
-    this.animationId = requestAnimationFrame(() => this.animate());
+    this.animationId = requestAnimationFrame((t) => this.animate(t));
   }
   
   destroy() {
@@ -188,17 +135,9 @@ class AsciiBackground {
   }
 }
 
-// Initialize when DOM is ready
+// Initialize when DOM is ready - only on larger screens
 document.addEventListener('DOMContentLoaded', () => {
-  // Only initialize on larger screens for performance
-  if (window.innerWidth > 768) {
+  if (window.innerWidth > 1024) {
     window.asciiBackground = new AsciiBackground();
   }
 });
-
-// Also handle if script loads after DOMContentLoaded
-if (document.readyState === 'complete' || document.readyState === 'interactive') {
-  if (window.innerWidth > 768 && !window.asciiBackground) {
-    window.asciiBackground = new AsciiBackground();
-  }
-}
